@@ -1,0 +1,116 @@
+# Overview
+
+In this GitHub wiki we will focus on describing the specific setup in which we achieved to get our project to run. For a description of our project and our roadmap please see our readme.
+
+The following sections will be discussed here:
+### 1. Cloud Setup
+### 2. Kubernetes cluster Setup
+### 3. Containerized Lustre Setup
+### 4. KubeVirt Setup
+### 5. Operator Setup
+### 6. CloudLab - Bare Metal Machines Setup
+### 7. FreeFlow TCP Setup
+### 8. Containerized FreeFlow TCP Setup
+### 9. FreeFlow RDMA Setup attempts and lessons learned
+### 10. Containerized SRIOV RDMA Setup attempts and lessons learned
+
+### 1. Cloud Setup  
+
+Since we were kindly provided with free-of-charge cloud resources by [MOC](https://kaizen.massopen.cloud/dashboard/auth/login/?next=/dashboard/) we decided to use this in order to develop our project. We used two clusters in order to enable our team to work in parallel. Every cluster is comprised by three nodes; one master node and two workers. By studying the documentation of other repositories we tried to use throughout this semester we have understood that even the slightest differences in a setup can be proven critical for people who try to reproduce our work so we will try to mention every detail - even if that seems a bit tiring to the reader some times. In order to create our clusters we followed closely MOC/OpenStack's [tutorial](https://docs.massopen.cloud/en/latest/openstack/OpenStack-Tutorial-Index.html).
+
+We will refer to our first cluster as prod1 and to our second cluster as prod2. In _prod1_ we have used `centos-8-x86_64` and in _prod2_ we have used `centos-7-x86_64`.
+
+In _prod1_ the master node name we used is _master-node_ and the respective worker nodes names are _worker-node1_ and _worker-node2_. Their respective private IPs are `192.168.100.10`, `192.168.100.15`, `192.168.100.4`. The master node also exposes a public IP (`128.31.25.124`) which we use in order to ssh into it. Those IPs are created by MOC during the creation of the cluster and in order to reproduce our work you should replace their values with your own. In order to be able to ssh to the worker nodes you will have to use ssh forwarding. To do so you should execute `ssh -A -i ~/.ssh/lustre-ssh.key centos@128.31.25.124` in your local machine (you should adjust the ssh key path, the user name and the master-node IP to your own values) and then you should use `ssh centos@192.168.100.15` to enter _worker-node1_.
+
+We have followed a very similar layout in _prod2_. The respective values that we used here are _master-node-prod2_, _worker-node1-prod2_, _worker-node2-prod2_ and their IPs are `192.168.100.15`, `192.168.100.17`, `192.168.100.19`. Finally the master public IP is `128.31.25.70`. One minor difference for prod2 is that instead of using one of the default instance flavors provided by MOC we created a new one. In order to do so we created a new volume for which we used as a base image the default `centos-7-x86_64`. Then we booted our instance from there. The reason behind this is that we noticed that there wasn’t any default flavors that provided storage over 25GB and in prod1 we encountered issues with that limit.
+
+As a last note to this part, if there are multiple people working on your project, make sure that you add manually after the cluster's creation their ssh pubKeys to the `./ssh/authorized_keys` file of every node since MOC does not support that out of the box.
+
+## 2. Kubernetes Cluster Setup  
+
+For Kubernetes we used this version:  
+`Client Version: version.Info{Major:"1", Minor:"19", GitVersion:"v1.19.3", GitCommit:"1e11e4a2108024935ecfcb2912226cedeafd99df", GitTreeState:"clean", BuildDate:"2020-10-14T12:50:19Z", GoVersion:"go1.15.2", Compiler:"gc", Platform:"linux/amd64"}  
+Server Version: version.Info{Major:"1", Minor:"19", GitVersion:"v1.19.3", GitCommit:"1e11e4a2108024935ecfcb2912226cedeafd99df", GitTreeState:"clean", BuildDate:"2020-10-14T12:41:49Z", GoVersion:"go1.15.2", Compiler:"gc", Platform:"linux/amd64"}`
+
+Our Kubernetes cluster is intended to have one container in every pod and one pod in every physical node. In order to setup our cluster in _prod1_ we used the following commands (as always ensure that you swap our values for yours):
+
+We update the DNS  
+`# cat <<EOF>> /etc/hosts
+192.168.100.15 master-node
+192.168.100.17 node-1 worker-node-1
+192.168.100.19 node-2 worker-node-2
+EOF`  
+
+We permanently disable Selinux, as this is required to allow containers to access the host filesystem, which is needed by pod networks and other services  
+`# setenforce 0`  
+`# sed -i --follow-symlinks 's/SELINUX=enforcing/SELINUX=disabled/g' /etc/sysconfig/selinux`  
+`# reboot`  
+
+Configure the firewall rules on the ports in a naive way to avoid any kind of networking issues  
+`# firewall-cmd --permanent --add-port=1-60000/tcp`  
+`# firewall-cmd --permanent --add-port=1-60000/udp`  
+`# firewall-cmd --reload`  
+`# modprobe br_netfilter`  
+`# echo '1' > /proc/sys/net/bridge/bridge-nf-call-iptables`  
+
+Install and enable Docker  
+`# dnf config-manager --add-repo=https://download.docker.com/linux/centos/docker-ce.repo`  
+`# dnf install https://download.docker.com/linux/centos/7/x86_64/stable/Packages/containerd.io-1.2.6-3.3.el7.x86_64.rpm`  
+`# dnf install docker-ce`  
+`# systemctl enable docker`  
+`# systemctl start docker`  
+
+Install Kubeadm/kubelet  
+`# cat <<EOF > /etc/yum.repos.d/kubernetes.repo
+[kubernetes]
+name=Kubernetes
+baseurl=https://packages.cloud.google.com/yum/repos/kubernetes-el7-x86_64
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://packages.cloud.google.com/yum/doc/yum-key.gpg https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+EOF`  
+`# dnf install kubeadm -y`  
+`# systemctl enable kubelet`  
+`# systemctl start kubelet`  
+
+Initialize our cluster  
+`# swapoff -a`  
+`# kubeadm init`  
+
+Note: Make sure you copy the (respective) following command and you store it, it will be useful in a bit  
+`# kubeadm join 192.168.0.47:6443 --token nu06lu.xrsux0ss0ixtnms5 –discovery token-ca-cert-hash sha256:f996ea35r4353d342fdea2997a1cf8caeddafd6d4360d606dbc82314683478hjmf7`  
+
+Enable the user:  
+
+For root use:  
+`# mkdir -p $HOME/.kube`  
+`# cp -i /etc/kubernetes/admin.conf $HOME/.kube/config`  
+`# chown $(id -u):$(id -g) $HOME/.kube/config`  
+
+For sudo enabled user use:  
+`$ mkdir -p $HOME/.kube`  
+`$ sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config`  
+`$ sudo chown $(id -u):$(id -g) $HOME/.kube/config`  
+
+Confirm the kubectl is working as expected:  
+`# kubectl get nodes`  
+
+The master-node should show up as not ready since we haven’t yet initialized an overlay network.  
+
+Setup a simple Weavenet overlay network:  
+`# export kubever=$(kubectl version | base64 | tr -d '\n')`  
+`# kubectl apply -f "https://cloud.weave.works/k8s/net?k8s-version=$kubever`  
+
+And verify that now the master-node is ready:  
+`# kubectl get nodes`  
+
+The master-node should show up now as ready.  
+
+Then, we perform the same steps that we did for the master for each of the worker nodes up until the Install Kubeadm/kubelet step (inclusive)  
+
+Finally, we execute the command we saved before ( `# kubeadm join 192.168.0.47:6443 --token nu06lu.xrsux0ss0ixtnms5  --discovery-token-ca-cert-hash sha256:f996ea35r4353d342fdea2997a1cf8caeddafd6d4360d606dbc82314683478hjmf78` ) in each of the workers.  
+
+Now, by executing this:  
+`# kubectl get nodes`  
+You should be able to see the whole Kubernetes cluster Ready  
