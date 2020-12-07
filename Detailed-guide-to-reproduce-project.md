@@ -162,6 +162,45 @@ To run the operator locally similarly to running a "go run" you then run the fol
 
 ## 6. CloudLab - Bare Metal Machines Setup
 
+To support RDMA communication, select the nodes with NIC that suport RDMA. Eg. node xl170 with Two Dual-port Mellanox ConnectX-4 25 GB NIC
+To check NIC:
+
+'$ lspci | grep Ethernet'
+
+Setup RDMA environment:
+```sh
+sudo apt upgrade
+sudo apt-get update
+sudo apt install rdma-core
+sudo apt-get install libibverbs-dev
+sudo apt-get install libmlx4-1 libmlx5-1 ibutils rdmacm-utils libibverbs1 ibverbs-utils perftest infiniband-diags
+sudo rxe_cfg
+sudo rxe_cfg start
+lsmod | grep rdma_rxe
+sudo rxe_cfg status
+ibv_devices
+ibstat mlx5_0
+sudo rxe_cfg add eno49
+sudo rxe_cfg status
+ibv_devinfo -d mlx5_0
+```
+
+To install Mellanox MFT:
+https://community.mellanox.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux
+
+Test RDMA with pingpong test:
+Server side:
+
+'ibv_rc_pingpong -g 0 -d mlx5_0 -i 1'
+
+Client side
+
+`ibv_rc_pingpong -d mlx5_0 -g 0 <server IP>`
+
+
+
+
+
 ## 7. Freeflow TCP Setup
 
 This section will show all the steps needed to install Freeflow-TCP mode over a cluster of two or more nodes.
