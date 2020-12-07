@@ -158,4 +158,76 @@ To run the operator locally similarly to running a "go run" you then run the fol
 `# run locally`<br>
 `$ operator-sdk up local`
 
+### 7. Freeflow TCP Setup
+
+This section will show all the steps needed to install Freeflow-TCP mode over a cluster of two or more nodes.
+
+Install Docker and Weave on each node:
+
+```
+# Docker
+sudo yum install docker -y
+sudo systemctl enable docker
+sudo systemctl start docker
+
+# Weave
+sudo curl -L git.io/weave -o /usr/local/bin/weave
+sudo chmod a+x /usr/local/bin/weave
+```
+
+On node 0, launch weave:
+
+```
+weave launch
+eval $(weave env)
+docker run -itd --name dummy0 weaveworks/ubuntu
+​
+docker exec -it dummy0 /bin/bash
+
+# Inside the container
+apt-get update
+apt-get install iputils-ping iperf3 iproute2 -y
+ip -c a
+```
+
+On node 1 (and repeat for every other node):
+
+```
+weave launch 128.110.155.72    # replace with the IP address of node 0
+eval $(weave env)
+docker run -itd --name dummy1 weaveworks/ubuntu
+​
+docker exec -it dummy1 /bin/bash
+
+# Inside the container
+apt-get update
+apt-get install iputils-ping iperf3 iproute2 -y
+ip -c a
+```
+
+The weave network is now set up. These dummy containers can now ping each other over weave. All newly added containers will be automatically attached to Weave network
+
+Now we need to set up a Freeflow overlay router on each host/node. 
+
+On every node:
+```
+# Replace HOST_IP_PREFIX with the node's own IP address
+docker run -itd --privileged --net=host -v /freeflow:/freeflow -e "HOST_IP_PREFIX=128.110.155.72/22" --name freeflow freeflow/freeflow:tcp
+```
+
+Now let's set up a Freeflow client container on each host/node.
+
+On every node:
+```
+docker run -itd -v /freeflow:/freeflow -e "VNET_PREFIX=10.32.0.0/12" -e "LD_PRELOAD=/freeflow/libfsocket.so" --name myclient ubuntu:16.04
+​
+docker exec -it myclient /bin/bash
+
+# Inside the container
+apt-get update
+apt-get install iputils-ping iperf3 iproute2 -y
+ip -c a
+```
+
+All set. Freeflow-TCP should be successfully installed. The client containers can now ping each other with Freeflow's enhanced performanece.
 
