@@ -129,3 +129,27 @@ Usually the setup process takes some time (2-4 minutes) before the KubeVirt pods
 `kubectl get pods -n kubevirt`  
 
 Then, we need to create the mounting points that Lustre will use.
+
+### 5. Operator Setup
+
+A prerequisite is to have the Lustre MGS, MDS and Client already running in your cloud setup. Under go/podset-operator/ project directory run the following yaml script commands to setup and run the operator in Kubernetes:
+
+`# Setup Service Account`<br>
+`$ kubectl create -f deploy/service_account.yaml`<br>
+`# Setup RBAC`<br>
+`$ kubectl create -f deploy/role.yaml`<br>
+`$ kubectl create -f deploy/role_binding.yaml`<br>
+`# Setup the CRD`<br>
+`$ kubectl create -f deploy/crds/app.example.com_podsets_crd.yaml`<br>
+`# Setup the CR`<br>
+`$ kubectl create -f deploy/crds/app.example.com_podsets_cr.yaml`<br>
+
+To deploy the operator you then run the following command:
+`# Deploy the podset-operator`<br>
+`$ kubectl create -f deploy/operator.yaml`
+
+To run the operator locally similarly to running a "go run" you then run the following command at the root of the project folder:
+`# run locally`<br>
+`$ operator-sdk up local`
+
+
