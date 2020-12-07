@@ -149,6 +149,7 @@ To deploy the operator you then run the following command:
 `$ kubectl create -f deploy/operator.yaml`
 
 To run the operator locally similarly to running a "go run" you then run the following command at the root of the project folder:
+
 `# run locally`<br>
 `$ operator-sdk up local`
 
