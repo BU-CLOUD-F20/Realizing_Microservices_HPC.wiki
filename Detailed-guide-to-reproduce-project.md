@@ -129,6 +129,8 @@ Usually the setup process takes some time (2-4 minutes) before the KubeVirt pods
 
 Then, we need to create the mounting points that Lustre will use.
 
+### 4. KubeVirt Setup
+
 ### 5. Operator Setup
 First install operator-sdk as follows:
 
@@ -157,6 +159,8 @@ To run the operator locally similarly to running a "go run" you then run the fol
 
 `# run locally`<br>
 `$ operator-sdk up local`
+
+### 6. CloudLab - Bare Metal Machines Setup
 
 ### 7. Freeflow TCP Setup
 
@@ -231,3 +235,6 @@ ip -c a
 
 All set. Freeflow-TCP should be successfully installed. The client containers can now ping each other with Freeflow's enhanced performanece.
 
+### 8. FreeFlow RDMA Setup attempts and lessons learned
+
+### 9. Containerized SRIOV RDMA Setup attempts and lessons learned
