@@ -10,9 +10,8 @@ The following sections will be discussed here:
 ### 5. Operator Setup
 ### 6. CloudLab - Bare Metal Machines Setup
 ### 7. FreeFlow TCP Setup
-### 8. Containerized FreeFlow TCP Setup
-### 9. FreeFlow RDMA Setup attempts and lessons learned
-### 10. Containerized SRIOV RDMA Setup attempts and lessons learned
+### 8. FreeFlow RDMA Setup attempts and lessons learned
+### 9. Containerized SRIOV RDMA Setup attempts and lessons learned
 
 ### 1. Cloud Setup  
 
