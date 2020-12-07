@@ -253,8 +253,11 @@ Modify 'k8s-rdma-sriov-dev-plugin/example/device-plugin.yaml'
 Change `apiVersion: extensions/v1beta1`
 
 add `spec:
+
       selector:
+
         matchLabels:
+        
          name: rdma-sriov-dp-ds`
 
 Create ConfigMap:
@@ -309,7 +312,7 @@ apt-get install libmlx4-1 libmlx5-1 ibutils rdmacm-utils libibverbs1 ibverbs-uti
 Install MFT:
 https://community.mellanox.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux
 
-# In order to test the environment
+### test the environment
 ```sh
 mst start
 mst status -v
@@ -319,7 +322,7 @@ ibv_devices
 
 To do pingpong test:
 ```sh
-ibv_rc_pingpong -g 0 -d <$NIC device name> -i 1
+ibv_rc_pingpong -g 0 -d <NIC device name> -i 1
 ibv_rc_pingpong -d mlx5_0 -g 0 <server IP address>
 ```
 
