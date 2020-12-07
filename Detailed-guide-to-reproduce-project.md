@@ -3,15 +3,15 @@
 In this GitHub wiki we will focus on describing the specific setup in which we achieved to get our project to run. For a description of our project and our roadmap please see our readme.
 
 The following sections will be discussed here:
-1. [Cloud Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#1-cloud-setup-1)
-2. [Kubernetes Cluser Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#2-kubernetes-cluster-setup-1)
-3. [Containerized Lustre Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#3-containerized-lustre-setup-1)
-4. [Kubevirt Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#4-kubevirt-setup-1)
-5. [Operator Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#5-operator-setup-1)
-6. [Bare Metal Machines Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#6-cloudlab---bare-metal-machines-setup-1)
-7. [Freeflow TCP Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#7-freeflow-tcp-setup-1)
-8. [Freeflow RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#8-freeflow-rdma-setup-attempts-and-lessons-learned-1)
-9. [Containerized SRIOV RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#9-containerized-sriov-rdma-setup-attempts-and-lessons-learned-1)
+1. [Cloud Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#1-cloud-setup)
+2. [Kubernetes Cluser Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#2-kubernetes-cluster-setup)
+3. [Containerized Lustre Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#3-containerized-lustre-setup)
+4. [Kubevirt Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#4-kubevirt-setup)
+5. [Operator Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#5-operator-setup)
+6. [Bare Metal Machines Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#6-cloudlab---bare-metal-machines-setup)
+7. [Freeflow TCP Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#7-freeflow-tcp-setup)
+8. [Freeflow RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#8-freeflow-rdma-setup-attempts-and-lessons-learned)
+9. [Containerized SRIOV RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#9-containerized-sriov-rdma-setup-attempts-and-lessons-learned)
 
 ## 1. Cloud Setup  
 
