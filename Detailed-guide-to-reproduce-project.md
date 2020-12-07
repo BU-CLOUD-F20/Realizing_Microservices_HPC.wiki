@@ -13,7 +13,7 @@ The following sections will be discussed here:
 8. [Freeflow RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#8-freeflow-rdma-setup-attempts-and-lessons-learned-1)
 9. [Containerized SRIOV RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#9-containerized-sriov-rdma-setup-attempts-and-lessons-learned-1)
 
-### 1. Cloud Setup  
+## 1. Cloud Setup  
 
 Since we were kindly provided with free-of-charge cloud resources by [MOC](https://kaizen.massopen.cloud/dashboard/auth/login/?next=/dashboard/) we decided to use this in order to develop our project. We used two clusters in order to enable our team to work in parallel. Every cluster is comprised by three nodes; one master node and two workers. By studying the documentation of other repositories we tried to use throughout this semester we have understood that even the slightest differences in a setup can be proven critical for people who try to reproduce our work so we will try to mention every detail - even if that seems a bit tiring to the reader some times. In order to create our clusters we followed closely MOC/OpenStack's [tutorial](https://docs.massopen.cloud/en/latest/openstack/OpenStack-Tutorial-Index.html).
 
@@ -129,9 +129,9 @@ Usually the setup process takes some time (2-4 minutes) before the KubeVirt pods
 
 Then, we need to create the mounting points that Lustre will use.
 
-### 4. KubeVirt Setup
+## 4. KubeVirt Setup
 
-### 5. Operator Setup
+## 5. Operator Setup
 First install operator-sdk as follows:
 
 `$ RELEASE_VERSION=v1.2.0`<br>
@@ -160,9 +160,9 @@ To run the operator locally similarly to running a "go run" you then run the fol
 `# run locally`<br>
 `$ operator-sdk up local`
 
-### 6. CloudLab - Bare Metal Machines Setup
+## 6. CloudLab - Bare Metal Machines Setup
 
-### 7. Freeflow TCP Setup
+## 7. Freeflow TCP Setup
 
 This section will show all the steps needed to install Freeflow-TCP mode over a cluster of two or more nodes.
 
@@ -235,6 +235,6 @@ ip -c a
 
 All set. Freeflow-TCP should be successfully installed. The client containers can now ping each other with Freeflow's enhanced performanece.
 
-### 8. FreeFlow RDMA Setup attempts and lessons learned
+## 8. FreeFlow RDMA Setup attempts and lessons learned
 
-### 9. Containerized SRIOV RDMA Setup attempts and lessons learned
+## 9. Containerized SRIOV RDMA Setup attempts and lessons learned
