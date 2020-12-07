@@ -115,3 +115,17 @@ Finally, we execute the command we saved before ( `# kubeadm join 192.168.0.47:6
 Now, by executing this:  
 `# kubectl get nodes`  
 You should be able to see the whole Kubernetes cluster Ready  
+
+## 3. Containerized Lustre Setup  
+
+Firstly we need to install KubeVirt:  
+`$ kubectl create namespace kubevirt`  
+`$ kubectl create configmap -n kubevirt kubevirt-config --from-literal debug.useEmulation=true`  
+`export RELEASE=v0.26.0`  
+`$ kubectl apply -f https://github.com/kubevirt/kubevirt/releases/download/${RELEASE}/kubevirt-operator.yaml`  
+`$ kubectl apply -f https://github.com/kubevirt/kubevirt/releases/download/${RELEASE}/kubevirt-cr.yaml`  
+
+Usually the setup process takes some time (2-4 minutes) before the KubeVirt pods are ready. You should be able to check their status executing this:  
+`kubectl get pods -n kubevirt`  
+
+Then, we need to create the mounting points that Lustre will use.
