@@ -240,23 +240,33 @@ All set. Freeflow-TCP should be successfully installed. The client containers ca
 ## 9. Containerized SRIOV RDMA Setup attempts and lessons learned
 Before we proceed Containerized SRIOV RDMA setup, bare metal environment need to be setup for RDMA environment.
 You can either setup a kubernetes cluster and deploy the kubernetes rdma sriov plugin container image or directly start a container with sriov plugin.
-# Kubernetes cluster with SRIOV container image
+### Kubernetes cluster with SRIOV container image
 Create a kubernetes cluster with master and worker nodes.
 https://www.tecmint.com/install-a-kubernetes-cluster-on-centos-8/
 
 Details from Github. https://github.com/Mellanox/k8s-rdma-sriov-dev-plugin
+
 `$ git clone https://github.com/Mellanox/k8s-rdma-sriov-dev-plugin`
+
 Modify 'k8s-rdma-sriov-dev-plugin/example/device-plugin.yaml'
+
 Change `apiVersion: extensions/v1beta1`
+
 add `spec:
       selector:
         matchLabels:
          name: rdma-sriov-dp-ds`
+
 Create ConfigMap:
+
 `$ kubectl create -f example/sriov/rdma-sriov-node-config.yaml`
+
 Deploy device plugin:
+
 `$kubectl create -f example/device-plugin.yaml`
+
 Create Test pod:
+
 `$ kubectl create -f example/sriov/test-sriov-pod.yaml`
 
 The image is Centos, following steps to setup RDMA environment:
@@ -273,7 +283,7 @@ Install Mellanox Firmware Tools (MFT):
 Please follow https://www.mellanox.com/products/adapter-software/firmware-tools
 
 
-# Running container with SRIOV image
+### Running container with SRIOV image
 Install docker-ce:
 ```sh      
 sudo dnf install 'dnf-command(config-manager)'                    
@@ -284,7 +294,9 @@ sudo systemctl enable docker
 sudo systemctl start docker  
 ```
 Pull image:
+
 `$ sudo docker run -itd --net host -e “FFR_NAME=router1” -e “LD_LIBRARY_PATH=/usr/lib/:/usr/local/lib/:/usr/lib64/” -v /sys/class/:/sys/class/ -v /freeflow:/freeflow -v /dev/:/dev/ -v /MLNX_OFED_LINUX-5.1-2.5.8.0-ubuntu16.04-x86_64/:/MLNX_OFED_LINUX-5.1-2.5.8.0-ubuntu16.04-x86_64/ --privileged ubuntu:16.04 /bin/bash`
+
 The image has already have MLNX_OFED installed. If not please use this link 'https://docs.mellanox.com/display/OFEDv512580/Installing+Mellanox+OFED'
 
 Setup RDMA environment:
@@ -298,14 +310,18 @@ Install MFT:
 https://community.mellanox.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux
 
 # In order to test the environment
-`$ mst start`
-`$ mst status -v`
-`$ ibstat`
-`$ ibv_devices`
+```sh
+mst start
+mst status -v
+ibstat
+ibv_devices
+```
 
 To do pingpong test:
-`$ ibv_rc_pingpong -g 0 -d '$NIC device name' -i 1`
-`$ ibv_rc_pingpong -d mlx5_0 -g 0 `server IP address``
+```sh
+ibv_rc_pingpong -g 0 -d <$NIC device name> -i 1
+ibv_rc_pingpong -d mlx5_0 -g 0 <server IP address>
+```
 
 To do Infiniabnd RDMA performance test:
 https://github.com/linux-rdma/perftest
