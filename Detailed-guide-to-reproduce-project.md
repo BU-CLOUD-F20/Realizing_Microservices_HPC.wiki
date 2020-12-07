@@ -145,6 +145,7 @@ A prerequisite is to have the Lustre MGS, MDS and Client already running in your
 `$ kubectl create -f deploy/crds/app.example.com_podsets_cr.yaml`<br>
 
 To deploy the operator you then run the following command:
+
 `# Deploy the podset-operator`<br>
 `$ kubectl create -f deploy/operator.yaml`
 
