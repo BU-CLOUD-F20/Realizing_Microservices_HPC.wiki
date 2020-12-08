@@ -239,8 +239,17 @@ sudo rxe_cfg status
 ibv_devinfo -d mlx5_0
 ```
 
-To install Mellanox MFT:
+Setup Mellanox Infiniabnd RDMA environment:
+
+Install Mellanox MFT:
 https://community.mellanox.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux
+```sh
+mst start
+mst status -v
+ibstat
+ibv_devices
+```
+
 
 Test RDMA with pingpong test:
 Server side:
