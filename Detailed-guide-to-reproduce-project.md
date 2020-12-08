@@ -358,7 +358,7 @@ apt-get install libmlx4-1 libmlx5-1 ibutils rdmacm-utils libibverbs1 ibverbs-uti
 Install MFT:
 https://community.mellanox.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux
 
-### test the environment
+### Test the environment
 ```sh
 mst start
 mst status -v
