@@ -509,13 +509,15 @@ At the beginning, we directly use the building script provided by Freeflow, ther
 Then we decided to change the config to `CFLAGS="-g -w -I ../libmempool/ -I /usr/lib/"` and this helps to compile libibverbs (the flags are also not included in the building script provided by Freeflow). After that when we compiling the librdmacm, we use the `CFLAGS="-g -w"` flags also, successfully suppressed many avoidable errors, but still got error saying that there are Freeflow header files missing.
 
 ## 9. Containerized SRIOV RDMA Setup attempts and lessons learned
+Our goal is to achieve Lustre with RDMA, and we have achieved containerized Lustre. So the first step is realize RDMA between virtual machines. With SRIOV plugin, we are able to do RDMA communication between containers. Beause of the time constraint, we haven't achieve Lustre with RDMA yet which will be a future work. 
+
+
 Before we proceed Containerized SRIOV RDMA setup, bare metal environment need to be setup for RDMA environment.
 You can either setup a kubernetes cluster and deploy the kubernetes rdma sriov plugin container image or directly start a container with sriov plugin.
 ### Kubernetes cluster with SRIOV container image
-Create a kubernetes cluster with master and worker nodes.
-https://www.tecmint.com/install-a-kubernetes-cluster-on-centos-8/
+Create a kubernetes cluster with master and worker nodes. Please follow step 2.
 
-Details from Github. https://github.com/Mellanox/k8s-rdma-sriov-dev-plugin
+Kubetnetes cluster with SRIOV plugin image from Github. https://github.com/Mellanox/k8s-rdma-sriov-dev-plugin
 
 `$ git clone https://github.com/Mellanox/k8s-rdma-sriov-dev-plugin`
 
