@@ -304,6 +304,186 @@ All set. Freeflow-TCP should be successfully installed. The client containers ca
 
 ## 8. FreeFlow RDMA Setup attempts and lessons learned
 
+For Freeflow RDMA mode, we are using "experiments" on CloudLab platform.
+
+In general, Freeflow RDMA mode has requirements on OS version and Mellanox OFED (a.k.a mlnx-ofex) version. Here is a list of versions that we tested and confirmed that they are **NOT** working:
+
+- Ubuntu 18.04
+- Ubuntu 16.04 + mlnx-ofed 5.1-2.5.8.0
+- Ubuntu 16.04 + mlnx-ofed 5.1-0.6.6.0
+- Ubuntu 16.04 + mlnx-ofed 5.0-2.1.8.0
+- Ubuntu 16.04 + mlnx-ofed 5.0-1.0.0.0
+- Ubuntu 16.04 + mlnx-ofed 4.7-3.2.9.0
+- Ubuntu 16.04 + mlnx-ofed 4.5-1.0.1.0
+- Ubuntu 14.04 + mlnx-ofed 5.1-2.5.8.0
+- Ubuntu 14.04 + mlnx-ofed 5.1-0.6.6.0
+- Ubuntu 14.04 + mlnx-ofed 5.0-2.1.8.0
+- Ubuntu 14.04 + mlnx-ofed 5.0-1.0.0.0
+
+
+
+### Start CloudLab experiment
+
+Use [this source code](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/blob/master/cloudlab/cloudlab-profile-source.py) to create a CloudLab profile first, and use that profile to create a new experiment with the following settings:
+
+- **Number of Nodes: 2** (at least 2)
+- **Select OS image: Ubuntu 14.04** (same OS version as in [Freeflow doc](https://github.com/microsoft/Freeflow/blob/master/README.md))
+- **Link Speed: 25Gb/s** (recommend)
+- **Cluster: CloudLab Utah** (recommend)
+
+Let's assume now we have 2 nodes (these are also called "host" in the following part):
+
+- node-0 `128.110.155.2`
+- node-1 `128.110.155.14`
+
+
+
+### Prerequisites
+
+#### Docker
+
+We need to install Docker on each node. Note: DON'T use `apt install docker.io` to install, since docker.io is only maintained by third-party community, and its version for Ubuntu 14 is way too old.
+
+```bash
+sudo apt-get update
+sudo apt-get install apt-transport-https ca-certificates curl gnupg-agent software-properties-common -y
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo apt-key fingerprint 0EBFCD88
+sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
+sudo apt-get update
+sudo apt-get install docker-ce=18.06.1~ce~3-0~ubuntu -y
+sudo groupadd docker
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+#### Weave
+
+On the first node (say, node-0), install weave and launch it:
+
+```bash
+sudo curl -L git.io/weave -o /usr/local/bin/weave && sudo chmod a+x /usr/local/bin/weave
+weave
+weave launch
+eval $(weave env)
+```
+
+On other nodes (say, node-1), install weave and launch to the first node:
+
+```bash
+sudo curl -L git.io/weave -o /usr/local/bin/weave && sudo chmod a+x /usr/local/bin/weave
+weave
+weave launch 128.110.155.2    # which is the ip addr of the first node
+eval $(weave env)
+```
+
+
+
+### Freeflow
+
+Reference: [Microsoft Freeflow GitHub](https://github.com/microsoft/Freeflow)
+
+#### Install Mellanox OFED on the host
+
+One thing we found missing in their document is, we need to firstly install Mellanox OFED on the hosts (nodes). We are using [Mellanox OFED 4.0-2.0.0.1](https://www.mellanox.com/products/infiniband-drivers/linux/mlnx_ofed) (the version that Freeflow development team was using).
+
+On each node:
+
+```bash
+cd ~ && wget http://www.mellanox.com/downloads/ofed/MLNX_OFED-4.0-2.0.0.1/MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64.tgz
+tar -xzvf /users/jw/MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64.tgz
+sudo mv ./MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64/ /
+
+sudo echo 'deb file:/MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64/DEBS ./' > /etc/apt/sources.list.d/mlnx_ofed.list
+sudo wget -qO - http://www.mellanox.com/downloads/ofed/RPM-GPG-KEY-Mellanox | apt-key add -
+sudo apt-get update
+sudo apt-get install -y mlnx-ofed-all infiniband-diags
+```
+
+#### Create Freeflow Router (a.k.a FFR)
+
+We need to create 1 FFR container for each node, and then get into the container to make some compilations.
+
+On the host:
+
+```bash
+docker run -itd --name router1 --net host -e HOST_IP=`hostname -i` -e "FFR_NAME=router1" -e "LD_LIBRARY_PATH=/usr/lib/:/usr/local/lib/:/usr/lib64/" -v /sys/class/:/sys/class/ -v /freeflow:/freeflow -v /dev/:/dev/ -v /MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64/:/MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64/ --privileged ubuntu:14.04 /bin/bash
+docker exec -it router1 bash
+```
+
+In the container:
+
+```bash
+# install mlnx-ofed
+apt update -y
+apt install -y curl wget less git dh-autoreconf autoconf vim
+echo 'deb file:/MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64/DEBS ./' > /etc/apt/sources.list.d/mlnx_ofed.list
+wget -qO - http://www.mellanox.com/downloads/ofed/RPM-GPG-KEY-Mellanox | apt-key add -
+apt-get update -y
+apt-get install -y mlnx-ofed-all
+
+# build Freeflow code
+cd ~ && git clone https://github.com/microsoft/Freeflow
+cd ~/Freeflow/ && ./build-router.sh
+```
+
+Back to the host, restart container to run the router:
+
+```bash
+docker stop router1 && docker start router1
+docker exec -d router1 bash ~/Freeflow/ffrouter/router router1
+```
+
+#### Create Freeflow Client (a.k.a FFC)
+
+We could create 1 or multiple FFC containers on each host, and inside the container you can run whatever you want. But first thing is to compile the Freeflow code inside FFC.
+
+On each host:
+
+```bash
+docker run --name rdmaclient --net weave -e "FFR_NAME=router1" -e "FFR_ID=10" -e "LD_LIBRARY_PATH=/usr/lib" -e --ipc=container:router1 -v /sys/class/:/sys/class/ -v /freeflow:/freeflow -v /dev/:/dev/ -v /MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64/:/MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64/ --privileged --device=/dev/infiniband/uverbs0 --device=/dev/infiniband/rdma_cm -it -d ubuntu:14.04 /bin/bash
+docker exec -it rdmaclient bash
+```
+
+In the container:
+
+```bash
+# install mlnx-ofed and other dependencies
+apt update -y
+apt install -y curl wget less git dh-autoreconf autoconf vim perftest infiniband-diags
+echo 'deb file:/MLNX_OFED_LINUX-4.0-2.0.0.1-ubuntu14.04-x86_64/DEBS ./' > /etc/apt/sources.list.d/mlnx_ofed.list
+wget -qO - http://www.mellanox.com/downloads/ofed/RPM-GPG-KEY-Mellanox | apt-key add -
+apt-get update -y
+apt-get install -y mlnx-ofed-all libnl-3-200 libnl-3-200-dbg libnl-cli-3-200 libnl-cli-3-dev libnl-doc
+
+# build Freeflow code
+cd ~ && git clone https://github.com/microsoft/Freeflow
+## build libmempool
+cd ~/Freeflow/libmempool
+make && make install
+## build libmlx modified by Freeflow
+cd ~/Freeflow/libraries/libmlx4-1.2.1mlnx1/
+./autogen.sh
+./configure CFLAGS="-g -w"
+make && make install
+## build libibverbs modified by Freeflow
+cd ~/Freeflow/libraries/libibverbs-1.2.1mlnx1/
+./autogen.sh
+./configure CFLAGS="-g -w -I ../libmempool/ -I /usr/lib/"
+make && make install
+## build librdmacm modified by Freeflow
+cd ~/Freeflow/libraries/librdmacm-1.1.0mlnx/
+./autogen.sh
+./configure CFLAGS="-g -w"
+make && make install
+```
+
+And building these libraries is the issue where we are blocking at. This issue actually has 2 parts.
+
+At the beginning, we directly use the building script provided by Freeflow, there were many errors popped up. Then we were using `CFLAGS="-g -w"` to build libmlx4 and libibverbs (the flags are not included in the building script provided by Freeflow), and we got the same problems mentioned in [GitHub Issue #18](https://github.com/microsoft/Freeflow/issues/18). That was weird since we have already had the libmempool compiled and installed in the correct path, and we tried all replies in that GitHub issue page and none of those are helpful actually. So in this case we cannot build librdmacm after that.
+
+Then we decided to change the config to `CFLAGS="-g -w -I ../libmempool/ -I /usr/lib/"` and this helps to compile libibverbs (the flags are also not included in the building script provided by Freeflow). After that when we compiling the librdmacm, we use the `CFLAGS="-g -w"` flags also, successfully suppressed many avoidable errors, but still got error saying that there are Freeflow header files missing.
+
 ## 9. Containerized SRIOV RDMA Setup attempts and lessons learned
 Before we proceed Containerized SRIOV RDMA setup, bare metal environment need to be setup for RDMA environment.
 You can either setup a kubernetes cluster and deploy the kubernetes rdma sriov plugin container image or directly start a container with sriov plugin.
