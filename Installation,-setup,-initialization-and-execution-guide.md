@@ -270,7 +270,7 @@ sudo curl -L git.io/weave -o /usr/local/bin/weave
 sudo chmod a+x /usr/local/bin/weave
 ```
 
-On node 0, launch weave:
+Pick one of the nodes (let's call it node 0) on which we will launch weave:
 
 ```
 weave launch
@@ -285,7 +285,7 @@ apt-get install iputils-ping iperf3 iproute2 -y
 ip -c a
 ```
 
-On node 1 (and repeat for every other node):
+Add all other nodes to the weave network (and repeat for every other node):
 
 ```
 weave launch 128.110.155.72    # replace with the IP address of node 0
