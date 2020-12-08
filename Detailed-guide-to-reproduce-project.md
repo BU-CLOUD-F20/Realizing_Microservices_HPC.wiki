@@ -5,8 +5,8 @@ In this GitHub wiki we will focus on describing the specific setup in which we a
 The following sections will be discussed here:
 1. [Cloud Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#1-cloud-setup)
 2. [Kubernetes Cluser Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#2-kubernetes-cluster-setup)
-3. [Containerized Lustre Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#3-containerized-lustre-setup)
-4. [Kubevirt Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#4-kubevirt-setup)
+3. [Kubevirt Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#4-kubevirt-setup)
+4. [Containerized Lustre Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#3-containerized-lustre-setup)
 5. [Operator Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#5-operator-setup)
 6. [Bare Metal Machines Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#6-cloudlab---bare-metal-machines-setup)
 7. [Freeflow TCP Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#7-freeflow-tcp-setup)
@@ -115,7 +115,7 @@ Now, by executing this:
 `# kubectl get nodes`  
 You should be able to see the whole Kubernetes cluster Ready  
 
-## 3. Containerized Lustre Setup  
+## 3. KubeVirt Setup  
 
 Firstly we need to install KubeVirt:  
 `$ kubectl create namespace kubevirt`  
@@ -125,11 +125,33 @@ Firstly we need to install KubeVirt:
 `$ kubectl apply -f https://github.com/kubevirt/kubevirt/releases/download/${RELEASE}/kubevirt-cr.yaml`  
 
 Usually the setup process takes some time (2-4 minutes) before the KubeVirt pods are ready. You should be able to check their status executing this:  
-`kubectl get pods -n kubevirt`  
+`kubectl get pods -n kubevirt`
 
-Then, we need to create the mounting points that Lustre will use.
+## 4. Containerized Lustre Setup    
 
-## 4. KubeVirt Setup
+Now that we have our cloud cluster, our Kubernetes cluster and KubeVirt installed we can proceed into setting up the containerized Lustre.  
+Firstly, we need to create the mounting points that Lustre will use. If you look carefully in our [yaml files](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/tree/master/kubernetes_lustre_config/yaml) you will notice inside every Persistent Volume (pv) file that there exists a path to the mounting point. Right now our mounting point for the MGS for example is the `/pvc-data/mgt`. Before proceeding with the execution of those files we have to go in the node that each component will be deployed and create those mounting points. So for example, for the MGS, we have to go to _master-node-prod2_ as we can notice at the bottom of the yaml script. Then we would execute `mkdir /pvc-data/mgt`. Please make sure you follow this for every Lustre VM before moving forward. Moreoever, you will need to create an ssh keypair in order to later be able to ssh into the Lustre VMs you will create. The public key of this pair should be inserted in every startup script while the private key should be located on the master-node. Now we are actually ready to deploy our containerized Lustre. In order to automate the process we have created a script that executes all the necessary commands, it is the _create-lustre.sh_ that you may find under the kubernetes lustre config directory.  
+
+In case you see errors while executing the creation shell scripts please try and execute the commands one by one. Timing can be important between the different steps. After executing the creation script you should verify that your containerized Lustre is up and running. To do so:
+
+Obtain the IP address of the client VM:  
+`kubectl get vmis`  
+  
+SSH into the Client VM:  
+`ssh {IP}`  
+  
+Check Lustre components' connections status:  
+`sudo lctl dl`  
+  
+Validate the mounted Lustre Filesystem:  
+`df -h /lustrefs`  
+  
+Check Lustre Filesystem utilization status:  
+`sudo lfs df -h`  
+  
+Write any content to the Lustre Filesystem (as root):  
+`cd /lustrefs`  
+`echo "Hi! From Client1" > demo.txt`  
 
 ## 5. Operator Setup
 First install operator-sdk as follows:
