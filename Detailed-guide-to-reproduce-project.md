@@ -165,7 +165,7 @@ To run the operator locally similarly to running a "go run" you then run the fol
 To support RDMA communication, select the nodes with NIC that suport RDMA. Eg. node xl170 with Two Dual-port Mellanox ConnectX-4 25 GB NIC
 To check NIC:
 
-'$ lspci | grep Ethernet'
+`$ lspci | grep Ethernet`
 
 Setup RDMA environment:
 ```sh
@@ -191,13 +191,11 @@ https://community.mellanox.com/s/article/getting-started-with-mellanox-firmware-
 Test RDMA with pingpong test:
 Server side:
 
-'ibv_rc_pingpong -g 0 -d mlx5_0 -i 1'
+`ibv_rc_pingpong -g 0 -d mlx5_0 -i 1`
 
 Client side
 
 `ibv_rc_pingpong -d mlx5_0 -g 0 <server IP>`
-
-
 
 
 
