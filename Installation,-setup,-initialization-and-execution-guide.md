@@ -221,7 +221,7 @@ To check NIC:
 
 `$ lspci | grep Ethernet`
 
-### Setup RDMA environment:
+### Setup RoCE RDMA environment:
 ```sh
 sudo apt upgrade
 sudo apt-get update
