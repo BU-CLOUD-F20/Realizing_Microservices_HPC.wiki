@@ -300,13 +300,11 @@ Change `apiVersion: extensions/v1beta1`
 
 add
 
-`spec:
-
-      selector:
-
-        matchLabels:
-
-         name: rdma-sriov-dp-ds`
+`
+spec:
+   selector:
+     matchLabels:
+      name: rdma-sriov-dp-ds`
 
 Create ConfigMap:
 
