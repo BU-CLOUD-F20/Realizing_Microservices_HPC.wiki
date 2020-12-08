@@ -10,10 +10,10 @@ The following sections will be discussed here:
 3. [Kubevirt Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Installation,-setup,-initialization-and-execution-guide#3-kubevirt-setup)
 4. [Containerized Lustre Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Installation,-setup,-initialization-and-execution-guide#4-containerized-lustre-setup)
 5. [Operator Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Installation,-setup,-initialization-and-execution-guide#5-operator-setup)
-6. [Bare Metal Machines Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#6-cloudlab---bare-metal-machines-setup)
-7. [Freeflow TCP Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#7-freeflow-tcp-setup)
-8. [Freeflow RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#8-freeflow-rdma-setup-attempts-and-lessons-learned)
-9. [Containerized SRIOV RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Detailed-guide-to-reproduce-project#9-containerized-sriov-rdma-setup-attempts-and-lessons-learned)
+6. [Bare Metal Machines Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Installation,-setup,-initialization-and-execution-guide#6-cloudlab---bare-metal-machines-setup)
+7. [Freeflow TCP Setup](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Installation,-setup,-initialization-and-execution-guide#7-freeflow-tcp-setup)
+8. [Freeflow RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Installation,-setup,-initialization-and-execution-guide#8-freeflow-rdma-setup-attempts-and-lessons-learned)
+9. [Containerized SRIOV RDMA Setup Attempts and Lessons Learned](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/wiki/Installation,-setup,-initialization-and-execution-guide#9-containerized-sriov-rdma-setup-attempts-and-lessons-learned)
 
 ## 1. Cloud Setup  
 
