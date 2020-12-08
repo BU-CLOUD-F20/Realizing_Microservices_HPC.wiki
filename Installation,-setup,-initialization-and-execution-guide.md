@@ -221,7 +221,7 @@ To check NIC:
 
 `$ lspci | grep Ethernet`
 
-Setup RDMA environment:
+### Setup RDMA environment:
 ```sh
 sudo apt upgrade
 sudo apt-get update
@@ -239,7 +239,7 @@ sudo rxe_cfg status
 ibv_devinfo -d mlx5_0
 ```
 
-Setup Mellanox Infiniabnd RDMA environment:
+### Setup Mellanox Infiniabnd RDMA environment:
 
 Install Mellanox MFT:
 https://community.mellanox.com/s/article/getting-started-with-mellanox-firmware-tools--mft--for-linux
@@ -251,7 +251,7 @@ ibv_devices
 ```
 
 
-Test RDMA with pingpong test:
+### Test RDMA with pingpong test:
 Server side:
 
 `ibv_rc_pingpong -g 0 -d mlx5_0 -i 1`
