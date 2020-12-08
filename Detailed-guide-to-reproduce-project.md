@@ -160,7 +160,7 @@ To run the operator locally similarly to running a "go run" you then run the fol
 `# run locally`<br>
 `$ operator-sdk up local`
 
-The user can scale up or down the number of OSS(object storage service) manually or by setting the OSS custom resource variable to -1 to allow the operator to automatically scale the Lustre filesystem. The following is an example custom resource setting:
+The user can scale up or down the number of OSS(object storage service) manually or by setting the OSS custom resource variable to -1 to allow the operator to automatically scale the Lustre filesystem. The following are example custom resource settings:
 
 `$ echo "apiVersion: app.example.com/v1alpha1`<br>
 `kind: PodSet`<br>
@@ -168,6 +168,27 @@ The user can scale up or down the number of OSS(object storage service) manually
 `  name: example-podset`<br>
 `spec:`<br>
 `  oss: 1" | kubectl apply -f -`<br>
+
+`$ echo "apiVersion: app.example.com/v1alpha1`<br>
+`kind: PodSet`<br>
+`metadata:`<br>
+`  name: example-podset`<br>
+`spec:`<br>
+`  low: 20" | kubectl apply -f -`<br>
+
+`$ echo "apiVersion: app.example.com/v1alpha1`<br>
+`kind: PodSet`<br>
+`metadata:`<br>
+`  name: example-podset`<br>
+`spec:`<br>
+`  high: 70" | kubectl apply -f -`<br>
+
+`$ echo "apiVersion: app.example.com/v1alpha1`<br>
+`kind: PodSet`<br>
+`metadata:`<br>
+`  name: example-podset`<br>
+`spec:`<br>
+`  period: 5" | kubectl apply -f -`<br>
 
 ## 6. CloudLab - Bare Metal Machines Setup
 
