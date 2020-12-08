@@ -160,6 +160,15 @@ To run the operator locally similarly to running a "go run" you then run the fol
 `# run locally`<br>
 `$ operator-sdk up local`
 
+The user can scale up or down the number of OSS(object storage service manually or by setting the OSS custom resource variable to -1 to allow the operator to automatically scale the Lustre filesystem. The following is an example custom resource setting:
+
+`$ echo "apiVersion: app.example.com/v1alpha1`<br>
+`kind: PodSet`<br>
+`metadata:`<br>
+`  name: example-podset`<br>
+`spec:`<br>
+`  oss: 1" | kubectl apply -f -`<br>
+
 ## 6. CloudLab - Bare Metal Machines Setup
 
 To support RDMA communication, select the nodes with NIC that suport RDMA. Eg. node xl170 with Two Dual-port Mellanox ConnectX-4 25 GB NIC
