@@ -299,6 +299,7 @@ Modify 'k8s-rdma-sriov-dev-plugin/example/device-plugin.yaml'
 Change `apiVersion: extensions/v1beta1`
 
 add
+
 `spec:
 
       selector:
