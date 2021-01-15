@@ -360,8 +360,8 @@ In general, Freeflow RDMA mode has requirements on OS version and Mellanox OFED 
 Use [this source code](https://github.com/BU-CLOUD-F20/Realizing_Microservices_HPC/blob/master/cloudlab/cloudlab-profile-source.py) to create a CloudLab profile first, and use that profile to create a new experiment with the following settings:
 
 - **Number of Nodes: 2** (at least 2)
-- **Select OS image: Ubuntu 14.04** (same OS version as in [Freeflow doc](https://github.com/microsoft/Freeflow/blob/master/README.md))
-- **Link Speed: 25Gb/s** (recommend)
+- **Select OS image: Ubuntu 14.04 (x64)** (same OS version as in [Freeflow doc](https://github.com/microsoft/Freeflow/blob/master/README.md))
+- **Link Speed: 25Gb/s with Mellanox NIC** (recommend)
 - **Cluster: CloudLab Utah** (recommend)
 
 Let's assume now we have 2 nodes (these are also called "host" in the following part):
@@ -433,6 +433,8 @@ sudo apt-get update
 sudo apt-get install -y mlnx-ofed-all infiniband-diags
 ```
 
+To test RDMA on host, try `ibstat`, `ib_write_bw`, and `ib_write_lt`.
+
 #### Create Freeflow Router (a.k.a FFR)
 
 We need to create 1 FFR container for each node, and then get into the container to make some compilations.
@@ -491,31 +493,89 @@ apt-get install -y mlnx-ofed-all libnl-3-200 libnl-3-200-dbg libnl-cli-3-200 lib
 
 # build Freeflow code
 cd ~ && git clone https://github.com/microsoft/Freeflow
-## build libmempool
-cd ~/Freeflow/libmempool
-make && make install
+
 ## build libmlx modified by Freeflow
 cd ~/Freeflow/libraries/libmlx4-1.2.1mlnx1/
 ./autogen.sh
 ./configure CFLAGS="-g -w"
 make && make install
+
+## build libmempool
+cd ~/Freeflow/libmempool
+make && make install
+
 ## build libibverbs modified by Freeflow
 cd ~/Freeflow/libraries/libibverbs-1.2.1mlnx1/
 ./autogen.sh
-./configure CFLAGS="-g -w -I ../libmempool/ -I /usr/lib/"
-make && make install
+./configure CFLAGS="-g -w"
+# using ignore flag, since the compilation of "examples" may fail, and we actually don't need those parts
+make -i
+make install -i
+
 ## build librdmacm modified by Freeflow
 cd ~/Freeflow/libraries/librdmacm-1.1.0mlnx/
 ./autogen.sh
 ./configure CFLAGS="-g -w"
-make && make install
+# using ignore flag, since the compilation of "examples" may fail, and we actually don't need those parts
+make -i
+make install -i
 ```
 
-And building these libraries is the issue where we are blocking at. This issue actually has 2 parts.
+By using the `-i` flag while compiling, there could be some error messages on "example" compilation failures, and we can simply ignore those.
 
-At the beginning, we directly use the building script provided by Freeflow, there were many errors popped up. Then we were using `CFLAGS="-g -w"` to build libmlx4 and libibverbs (the flags are not included in the building script provided by Freeflow), and we got the same problems mentioned in [GitHub Issue #18](https://github.com/microsoft/Freeflow/issues/18). That was weird since we have already had the libmempool compiled and installed in the correct path, and we tried all replies in that GitHub issue page and none of those are helpful actually. So in this case we cannot build librdmacm after that.
+Let's say, now we have `mlx4_0` device activated on our machine (use `ibstat` to check it), and the IP address of the client container on node 0 is `10.32.0.1`. Then the following step is to test the client, to see if its correctly compiled.
 
-Then we decided to change the config to `CFLAGS="-g -w -I ../libmempool/ -I /usr/lib/"` and this helps to compile libibverbs (the flags are also not included in the building script provided by Freeflow). After that when we compiling the librdmacm, we use the `CFLAGS="-g -w"` flags also, successfully suppressed many avoidable errors, but still got error saying that there are Freeflow header files missing.
+On **node-0** client container:
+
+```bash
+ib_write_bw -a -d mlx4_0
+```
+
+On **node-1** client container:
+
+```bash
+ib_write_bw -a -F 10.32.0.1 -d mlx4_0 --report_gbits
+```
+
+These are supposed to fail, since we did not modify the map in the router. **Now change the router and recompile the router**.
+
+#### Update FFR
+
+On **each node**:
+
+modify inside the `router1` container
+
+```sh
+cp ~/Freeflow/ffrouter/ffrouter.cpp ~/Freeflow/ffrouter/ffrouter.cpp.bak
+cp ~/Freeflow/ffrouter/ffrouter.h ~/Freeflow/ffrouter/ffrouter.h.bak
+sed -i '215i\    this->vip_map["10.32.0.1"] = "128.110.155.2";   // node 0 - rdmaclient' ~/Freeflow/ffrouter/ffrouter.cpp
+sed -i '215i\    this->vip_map["10.44.0.0"] = "128.110.155.14";  // node 1 - rdmaclient' ~/Freeflow/ffrouter/ffrouter.cpp
+sed -i '76c\    "128.110.155.2",   // node 0' ~/Freeflow/ffrouter/ffrouter.h
+sed -i '77c\    "128.110.155.14",  // node 1' ~/Freeflow/ffrouter/ffrouter.h
+cd ~/Freeflow/ && ./build-router.sh
+```
+
+back to host, run the router:
+
+```bash
+docker stop router1 && docker start router1
+docker exec -d router1 bash ~/Freeflow/ffrouter/router router1
+```
+
+On **node-0** client container:
+
+```bash
+ib_write_bw -a -d mlx4_0
+```
+
+On **node-1** client container:
+
+```bash
+ib_write_bw -a -F 10.32.0.1 -d mlx4_0 --report_gbits
+```
+
+This step is supposed to success, but still failed now, and is where we are blocked at. Try `ibstat` command, and we can find a tag called "Port GUID" for each device. Directly on the host, Port GUID is a hex number with a random value, which should be correct. But inside those client containers, Port GUID  value is all zero. This zero-value issue could be the major problem that blocks us, and we do not have a solution on it yet.
+
 
 ## 9. Containerized SRIOV RDMA Setup attempts and lessons learned
 Our goal is to achieve Lustre with RDMA, and we have achieved containerized Lustre. So the first step is realize RDMA between virtual machines. With SRIOV plugin, we are able to do RDMA communication between containers. Beause of the time constraint, we haven't achieve Lustre with RDMA yet which will be a future work. 
